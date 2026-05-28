@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Banking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- Auth Section (Login / Register) -->
+    <section id="auth-section" class="glass-panel active fade-in">
+        <div class="auth-box">
+            <h1 class="brand-title">NEXUS<span>BANK</span></h1>
+            <p class="subtitle">Secure, fast, and intelligent banking.</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchAuthTab('login')">Login</button>
+                <button class="tab-btn" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <form id="login-form" class="auth-form active">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" required placeholder="Enter username">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="action-btn primary-btn">Access Account</button>
+            </form>
+
+            <form id="register-form" class="auth-form">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="reg-username" required placeholder="Choose a username">
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" required placeholder="Enter your email">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-password" required placeholder="Choose a password">
+                </div>
+                <button type="submit" class="action-btn primary-btn">Create Account</button>
+            </form>
+            
+            <div id="auth-alert" class="alert hidden"></div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section -->
+    <section id="dashboard-section" class="glass-panel hidden">
+        <nav class="dashboard-nav">
+            <h2 class="brand-title-small">NEXUS<span>BANK</span></h2>
+            <div class="nav-actions">
+                <span id="user-greeting">Welcome, User</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </nav>
+
+        <div class="dashboard-grid">
+            <!-- Balance Card -->
+            <div class="card balance-card">
+                <h3>Total Balance</h3>
+                <h1 id="total-balance">$0.00</h1>
+                <div class="card-footer">
+                    <span>Available checking & savings</span>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card actions-card">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="action-btn secondary-btn" onclick="openModal('deposit-modal')">Deposit</button>
+                    <button class="action-btn secondary-btn" onclick="openModal('withdraw-modal')">Withdraw</button>
+                    <button class="action-btn primary-btn" onclick="openModal('transfer-modal')">Transfer</button>
+                </div>
+            </div>
+
+            <!-- Accounts List -->
+            <div class="card accounts-card">
+                <div class="card-header">
+                    <h3>Your Accounts</h3>
+                    <button class="icon-btn" onclick="openModal('new-account-modal')">+ New</button>
+                </div>
+                <div id="accounts-list" class="list-container">
+                    <!-- Accounts injected via JS -->
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="card transactions-card span-2">
+                <h3>Recent Transactions</h3>
+                <div id="transactions-list" class="list-container">
+                    <!-- Transactions injected via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modals -->
+    <div id="deposit-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <button class="close-btn" onclick="closeModal('deposit-modal')">&times;</button>
+            <h3>Deposit Funds</h3>
+            <form id="deposit-form" onsubmit="handleDeposit(event)">
+                <div class="input-group">
+                    <label>Select Account</label>
+                    <select id="deposit-account" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Amount ($)</label>
+                    <input type="number" step="0.01" id="deposit-amount" required>
+                </div>
+                <button type="submit" class="action-btn primary-btn">Confirm Deposit</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="withdraw-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <button class="close-btn" onclick="closeModal('withdraw-modal')">&times;</button>
+            <h3>Withdraw Funds</h3>
+            <form id="withdraw-form" onsubmit="handleWithdraw(event)">
+                <div class="input-group">
+                    <label>Select Account</label>
+                    <select id="withdraw-account" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Amount ($)</label>
+                    <input type="number" step="0.01" id="withdraw-amount" required>
+                </div>
+                <button type="submit" class="action-btn primary-btn">Confirm Withdrawal</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="transfer-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <button class="close-btn" onclick="closeModal('transfer-modal')">&times;</button>
+            <h3>Transfer Funds</h3>
+            <form id="transfer-form" onsubmit="handleTransfer(event)">
+                <div class="input-group">
+                    <label>From Account</label>
+                    <select id="transfer-from" required></select>
+                </div>
+                <div class="input-group">
+                    <label>To Account Number</label>
+                    <input type="text" id="transfer-to" required placeholder="Enter destination account #">
+                </div>
+                <div class="input-group">
+                    <label>Amount ($)</label>
+                    <input type="number" step="0.01" id="transfer-amount" required>
+                </div>
+                <button type="submit" class="action-btn primary-btn">Confirm Transfer</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="new-account-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel">
+            <button class="close-btn" onclick="closeModal('new-account-modal')">&times;</button>
+            <h3>Open New Account</h3>
+            <form id="new-account-form" onsubmit="handleNewAccount(event)">
+                <div class="input-group">
+                    <label>Account Type</label>
+                    <select id="new-account-type" required>
+                        <option value="CHECKING">Checking Account</option>
+                        <option value="SAVINGS">Savings Account</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Initial Deposit ($)</label>
+                    <input type="number" step="0.01" id="new-account-deposit" required>
+                </div>
+                <button type="submit" class="action-btn primary-btn">Open Account</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
